@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paul Tudor Jones 操作策略簡報</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: #0a0a0f;
+      color: #e8e8e8;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 頂部進度條 */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      transition: width 0.4s ease;
+      z-index: 100;
+      box-shadow: 0 0 10px rgba(37,99,235,0.6);
+    }
+
+    /* 投影片容器 */
+    #slider {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 80px 80px;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+
+    .slide.exit-left {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    /* 投影片內容寬度限制 */
+    .slide-inner {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    /* 標題樣式 */
+    .slide-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 32px;
+      line-height: 1.3;
+    }
+
+    .slide-subtitle {
+      font-size: 1.1rem;
+      color: #9ca3af;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* 強調色 */
+    .blue { color: #60a5fa; }
+    .orange { color: #fb923c; }
+    .green { color: #34d399; }
+    .red { color: #f87171; }
+    .gold { color: #fbbf24; }
+    .purple { color: #a78bfa; }
+
+    /* 標籤 */
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 16px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .badge-blue { background: rgba(37,99,235,0.2); color: #60a5fa; border: 1px solid rgba(96,165,250,0.3); }
+    .badge-orange { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(251,146,60,0.3); }
+    .badge-gold { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+    .badge-green { background: rgba(52,211,153,0.1); color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
+
+    /* 列表 */
+    ul.point-list {
+      list-style: none;
+      margin-top: 8px;
+    }
+    ul.point-list li {
+      padding: 10px 0 10px 28px;
+      position: relative;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: #d1d5db;
+    }
+    ul.point-list li:last-child { border-bottom: none; }
+    ul.point-list li::before {
+      content: '▶';
+      position: absolute;
+      left: 0;
+      color: #2563eb;
+      font-size: 0.65rem;
+      top: 14px;
+    }
+    ul.point-list li strong { color: #f0f0f0; }
+    ul.point-list li .en { font-size: 0.85em; color: #6b7280; margin-left: 4px; }
+
+    /* 卡片 */
+    .card-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .card-grid.col2 { grid-template-columns: 1fr 1fr; }
+    .card-grid.col3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 20px 22px;
+      line-height: 1.7;
+    }
+    .card-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .card-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .card-desc {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-top: 6px;
+    }
+
+    /* 引言 */
+    blockquote {
+      border-left: 3px solid #2563eb;
+      padding: 18px 24px;
+      background: rgba(37,99,235,0.06);
+      border-radius: 0 10px 10px 0;
+      margin: 16px 0;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      font-style: italic;
+      color: #c9d1da;
+    }
+    blockquote cite {
+      display: block;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #6b7280;
+      font-style: normal;
+    }
+
+    /* 封面特殊樣式 */
+    .cover-name {
+      font-size: 3.8rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .cover-tagline {
+      font-size: 1.25rem;
+      color: #9ca3af;
+      margin-top: 16px;
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+    .cover-meta {
+      font-size: 0.85rem;
+      color: #4b5563;
+      margin-top: 48px;
+    }
+
+    /* 規則卡片 */
+    .rule-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 14px;
+    }
+    .rule-number {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #4b5563;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+    .rule-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #f0f0f0;
+      margin-bottom: 6px;
+    }
+    .rule-desc {
+      font-size: 0.95rem;
+      color: #9ca3af;
+      line-height: 1.65;
+    }
+
+    /* 分隔線 */
+    .divider {
+      width: 48px;
+      height: 3px;
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      border-radius: 2px;
+      margin: 20px 0;
+    }
+
+    /* 時間軸 */
+    .timeline {
+      margin-top: 8px;
+    }
+    .timeline-item {
+      display: flex;
+      gap: 20px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .timeline-year {
+      min-width: 60px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #60a5fa;
+      padding-top: 2px;
+    }
+    .timeline-content {
+      font-size: 0.98rem;
+      color: #d1d5db;
+      line-height: 1.65;
+    }
+
+    /* 大數字 */
+    .big-stat {
+      text-align: center;
+      padding: 24px 16px;
+    }
+    .big-stat .number {
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .big-stat .label {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* 導航按鈕（可拖曳） */
+    #nav {
+      position: fixed;
+      bottom: 36px;
+      right: 36px;
+      display: flex;
+      gap: 10px;
+      z-index: 200;
+      cursor: move;
+    }
+
+    .nav-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(20,20,30,0.85);
+      backdrop-filter: blur(10px);
+      color: #e8e8e8;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .nav-btn:hover {
+      background: rgba(37,99,235,0.4);
+      border-color: rgba(96,165,250,0.5);
+    }
+
+    /* 頁碼 */
+    #page-indicator {
+      position: fixed;
+      bottom: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.8rem;
+      color: #4b5563;
+      letter-spacing: 0.1em;
+      z-index: 200;
+    }
+
+    /* 投影片編號角標 */
+    .slide-num {
+      position: absolute;
+      top: 24px;
+      right: 36px;
+      font-size: 0.75rem;
+      color: #374151;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    /* 圖例說明框 */
+    .highlight-box {
+      background: rgba(251,191,36,0.07);
+      border: 1px solid rgba(251,191,36,0.2);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-top: 20px;
+      font-size: 0.95rem;
+      color: #fbbf24;
+      line-height: 1.65;
+    }
+    .highlight-box.blue-box {
+      background: rgba(37,99,235,0.07);
+      border-color: rgba(96,165,250,0.2);
+      color: #93c5fd;
+    }
+
+    /* 流程箭頭 */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .flow-step {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      text-align: center;
+      flex: 1;
+      min-width: 120px;
+    }
+    .flow-arrow {
+      color: #4b5563;
+      font-size: 1.2rem;
+    }
+
+  </style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<div id="slider">
+
+  <!-- ===== Slide 1: 封面 ===== -->
+  <div class="slide active" data-index="0">
+    <div class="slide-num">01 / 17</div>
+    <div class="slide-inner" style="text-align:center;">
+      <div class="badge badge-blue">傳奇交易員系列</div>
+      <div class="cover-name">
+        Paul Tudor <span class="blue">Jones</span>
+      </div>
+      <div class="cover-tagline">
+        從棉花期貨到億萬對沖基金<br>
+        解析他 40 年不敗的操作哲學
+      </div>
+      <div class="divider" style="margin: 0 auto;"></div>
+      <div style="display:flex; justify-content:center; gap:40px; margin-top:36px;">
+        <div class="big-stat">
+          <div class="number blue">$7.5B+</div>
+          <div class="label">資產管理規模<br><span style="font-size:0.8em">(AUM)</span></div>
+        </div>
+        <div class="big-stat">
+          <div class="number gold">+200%</div>
+          <div class="label">1987 年單年報酬<br><span style="font-size:0.8em">黑色星期一崩盤年</span></div>
+        </div>
+        <div class="big-stat">
+          <div class="number green">40+</div>
+          <div class="label">年連續正報酬<br><span style="font-size:0.8em">Tudor BVI Fund</span></div>
+        </div>
+      </div>
+      <div class="cover-meta">Paul Tudor Jones II｜Tudor Investment Corp 創辦人</div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 2: 誰是 PTJ ===== -->
+  <div class="slide" data-index="1">
+    <div class="slide-num">02 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-blue">背景介紹</div>
+      <div class="slide-title">誰是 Paul Tudor Jones？</div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-year">1954</div>
+          <div class="timeline-content">出生於美國田納西州，家族從事商業，從小對競爭與市場充滿興趣</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">1976</div>
+          <div class="timeline-content">維吉尼亞大學畢業，開始以棉花期貨<span class="en">(Cotton Futures)</span>交易員身分入行，師從 Eli Tullis</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">1980</div>
+          <div class="timeline-content">加入 E.F. Hutton 擔任場內交易員，磨練盤感與執行紀律</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">1980</div>
+          <div class="timeline-content">就讀哈佛商學院<span class="en">(Harvard MBA)</span>，入學後一個月決定退學——「市場才是我的老師」</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">1983</div>
+          <div class="timeline-content">自創 <strong>Tudor Investment Corp</strong>，以 150 萬美元起家管理資金</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">1987</div>
+          <div class="timeline-content">黑色星期一崩盤，空手坐等，<strong class="gold">單月獲利超過 6,000 萬美元</strong>，全年報酬逾 200%</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">至今</div>
+          <div class="timeline-content">管理規模超過 75 億美元，連續逾 40 年未虧損，被譽為史上最偉大宏觀交易員之一</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 3: 核心理念 ===== -->
+  <div class="slide" data-index="2">
+    <div class="slide-num">03 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-orange">核心哲學</div>
+      <div class="slide-title">一切策略的根基：<span class="orange">保住本金</span>優先</div>
+      <blockquote>
+        "Don't focus on making money; focus on protecting what you have."
+        <cite>— Paul Tudor Jones</cite>
+      </blockquote>
+      <ul class="point-list" style="margin-top:20px;">
+        <li>PTJ 的第一原則不是「賺多少」，而是<strong>「不能輸」</strong>——先求不賠，再求獲利</li>
+        <li>他把每筆交易都當成<strong>可能全錯</strong>來規劃，預設最壞情境再決定部位大小</li>
+        <li>這種思維讓他在牛市賺錢，在熊市<strong class="green">大賺</strong>，永遠不會被單一事件打倒</li>
+        <li>與一般散戶相反：散戶問「能賺多少？」，PTJ 問<strong>「最多能賠多少？」</strong></li>
+      </ul>
+      <div class="highlight-box" style="margin-top:20px;">
+        💡 重要觀念：許多散戶在市場上最終虧損，不是因為不會選股，而是因為<strong>沒有風險管理</strong>的框架
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 4: 策略一 趨勢跟蹤 ===== -->
+  <div class="slide" data-index="3">
+    <div class="slide-num">04 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-blue">策略 1</div>
+      <div class="slide-title">趨勢跟蹤<span class="en" style="font-size:1.2rem; color:#6b7280; margin-left:12px">Trend Following</span></div>
+      <ul class="point-list">
+        <li><strong>「趨勢是你的朋友」</strong>（Trend is your friend）——這是 PTJ 最核心的操作信念</li>
+        <li>不預測高低點，而是等<strong>趨勢確認後才進場</strong>，跟著動能走</li>
+        <li>市場方向一旦形成，通常會<strong>持續比多數人預期的更久</strong></li>
+        <li>在股票、期貨、外匯市場都適用，不限於單一資產</li>
+      </ul>
+      <div class="divider"></div>
+      <div class="card-grid col3" style="margin-top:4px;">
+        <div class="card">
+          <div class="card-label">進場時機</div>
+          <div style="font-size:1rem; color:#d1d5db; line-height:1.7;">突破關鍵阻力後，等回測確認再入場</div>
+        </div>
+        <div class="card">
+          <div class="card-label">持倉方式</div>
+          <div style="font-size:1rem; color:#d1d5db; line-height:1.7;">趨勢有效持續加碼，不輕易出場</div>
+        </div>
+        <div class="card">
+          <div class="card-label">出場訊號</div>
+          <div style="font-size:1rem; color:#d1d5db; line-height:1.7;">趨勢結構破壞或移動平均線翻頭</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 5: 技術分析 ===== -->
+  <div class="slide" data-index="4">
+    <div class="slide-num">05 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-blue">策略 2</div>
+      <div class="slide-title">技術分析為主要決策工具<span class="en" style="font-size:1.1rem; color:#6b7280; margin-left:12px">Technical Analysis</span></div>
+      <ul class="point-list">
+        <li>PTJ 相信<strong>「價格包含一切資訊」</strong>，市場參與者的集體行為都反映在 K 線上</li>
+        <li>深度研究歷史價格型態<span class="en">(Price Patterns)</span>，尋找可重複發生的結構</li>
+        <li>特別重視<strong>支撐與壓力</strong><span class="en">(Support & Resistance)</span>，以及成交量確認</li>
+        <li>價格型態相比基本面，能給出<strong>更明確的進出場時機</strong></li>
+      </ul>
+      <div class="divider"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:4px;">
+        <div class="rule-card">
+          <div class="rule-number">常用工具</div>
+          <div class="rule-title blue">200 日移動平均線</div>
+          <div class="rule-desc">PTJ 最看重的單一指標。價格站上 200MA = 多頭結構；跌破 = 危險信號</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-number">常用工具</div>
+          <div class="rule-title blue">波浪理論 / 型態分析</div>
+          <div class="rule-desc">1987 年崩盤前他研究了 1929 年大崩盤走勢，找到歷史類比而提前佈局做空</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 6: 200MA 詳解 ===== -->
+  <div class="slide" data-index="5">
+    <div class="slide-num">06 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-gold">關鍵指標</div>
+      <div class="slide-title">200 日移動平均線的用法<span class="en" style="font-size:1.1rem; color:#6b7280; margin-left:12px">200-Day Moving Average</span></div>
+      <blockquote>
+        "I believe the very best money is made at the market turns. Everyone says you get killed trying to pick tops and bottoms and you make all your money by playing the trend in the middle. Well for twelve years I have called nearly every major turn in bonds."
+        <cite>— Paul Tudor Jones</cite>
+      </blockquote>
+      <div class="card-grid col2" style="margin-top:20px;">
+        <div class="card" style="border-color:rgba(52,211,153,0.25);">
+          <div class="card-label" style="color:#34d399;">多頭訊號</div>
+          <div class="rule-title green">價格站上 200MA</div>
+          <div class="card-desc">整體趨勢向上，適合持有多單；即使短期回調也維持持倉</div>
+        </div>
+        <div class="card" style="border-color:rgba(248,113,113,0.25);">
+          <div class="card-label" style="color:#f87171;">空頭訊號</div>
+          <div class="rule-title red">價格跌破 200MA</div>
+          <div class="card-desc">整體趨勢向下，輕倉甚至考慮做空；不在下降趨勢中逆勢買進</div>
+        </div>
+      </div>
+      <div class="highlight-box blue-box" style="margin-top:20px;">
+        📌 PTJ 曾公開說：「如果標普 500 跌破 200MA，我不在市場上持有任何股票多單。」這是他最簡單卻最有效的市場過濾器
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 7: 宏觀分析 ===== -->
+  <div class="slide" data-index="6">
+    <div class="slide-num">07 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-blue">策略 3</div>
+      <div class="slide-title">全球宏觀分析<span class="en" style="font-size:1.1rem; color:#6b7280; margin-left:12px">Global Macro</span></div>
+      <ul class="point-list">
+        <li>PTJ 不只看股市，而是<strong>同時追蹤股票、債券、外匯、商品</strong>的跨市場關係</li>
+        <li>各市場之間存在<strong>領先滯後關係</strong>：例如債券市場常領先股市反應</li>
+        <li>聯準會<span class="en">(Federal Reserve)</span>政策、貨幣供給<span class="en">(M2)</span>、通膨數據都是他的分析輸入</li>
+        <li>他認為懂宏觀的人比純股票交易員多出一個<strong>維度的判斷能力</strong></li>
+      </ul>
+      <div class="divider"></div>
+      <div class="card-grid col3" style="margin-top:4px;">
+        <div class="card">
+          <div class="card-label">觀察指標</div>
+          <div style="font-size:0.95rem; color:#d1d5db; line-height:1.7;">美國公債殖利率<span class="en">(Treasury Yield)</span></div>
+        </div>
+        <div class="card">
+          <div class="card-label">觀察指標</div>
+          <div style="font-size:0.95rem; color:#d1d5db; line-height:1.7;">美元指數<span class="en">(DXY)</span>走勢</div>
+        </div>
+        <div class="card">
+          <div class="card-label">觀察指標</div>
+          <div style="font-size:0.95rem; color:#d1d5db; line-height:1.7;">大宗商品週期<span class="en">(Commodities Cycle)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 8: 歷史類比 ===== -->
+  <div class="slide" data-index="7">
+    <div class="slide-num">08 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-gold">策略 4</div>
+      <div class="slide-title">歷史類比與市場週期<span class="en" style="font-size:1.1rem; color:#6b7280; margin-left:12px">Historical Analogue</span></div>
+      <ul class="point-list">
+        <li>PTJ 深信<strong>「歷史不會完全重演，但會押韻」</strong>（History doesn't repeat, but it rhymes）</li>
+        <li>系統性研究過去數十年的市場崩盤、泡沫與反彈，找出<strong>可重複的型態</strong></li>
+        <li>1987 年前，他研究了 1929 年道瓊走勢並發現相似的高點型態，提前做空</li>
+        <li>每當市場出現不尋常的<strong>成交量放大、漲速過快</strong>，他會高度警覺並降低槓桿</li>
+      </ul>
+      <div class="highlight-box" style="margin-top:20px;">
+        📖 <strong>案例：1987 年黑色星期一</strong><br>
+        PTJ 在崩盤前三個月就開始累積空倉。當日道瓊下跌 22%，他的基金單月獲利超過 <strong>6,000 萬美元</strong>，全年報酬率逾 <strong>200%</strong>。這是歷史上最著名的宏觀交易之一。
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 9: 風險報酬比 ===== -->
+  <div class="slide" data-index="8">
+    <div class="slide-num">09 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-green">資金管理</div>
+      <div class="slide-title">5：1 風險報酬比的操作框架<span class="en" style="font-size:1.1rem; color:#6b7280; margin-left:12px">Risk/Reward Ratio</span></div>
+      <blockquote>
+        "I'm always thinking about losing money as opposed to making money. Don't focus on making money; focus on protecting what you have."
+        <cite>— Paul Tudor Jones</cite>
+      </blockquote>
+      <div class="card-grid col3" style="margin-top:20px;">
+        <div class="card" style="text-align:center;">
+          <div class="card-label">最低目標報酬</div>
+          <div class="card-value green">5x</div>
+          <div class="card-desc">潛在獲利至少是風險的 5 倍才值得進場</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="card-label">最大風險容忍</div>
+          <div class="card-value red">1x</div>
+          <div class="card-desc">每筆交易能接受的最大虧損單位</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="card-label">勝率要求</div>
+          <div class="card-value blue">≥ 30%</div>
+          <div class="card-desc">5:1 的比例下，即使只對三成也能長期獲利</div>
+        </div>
+      </div>
+      <div class="highlight-box blue-box" style="margin-top:20px;">
+        📐 計算邏輯：勝率 30% × 5 倍獲利 − 輸率 70% × 1 倍虧損 = <strong>+0.8 期望值</strong>，長期必然正報酬
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 10: 停損紀律 ===== -->
+  <div class="slide" data-index="9">
+    <div class="slide-num">10 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-orange">資金管理</div>
+      <div class="slide-title">嚴格停損：不執著於持倉<span class="en" style="font-size:1.1rem; color:#6b7280; margin-left:12px">Stop-Loss Discipline</span></div>
+      <ul class="point-list">
+        <li><strong>「一筆交易只要開始虧損，就要重新評估整個假設」</strong>——他從不說「等它回來」</li>
+        <li>進場前就設好停損點<span class="en">(Stop-Loss)</span>，虧損到位就<strong>無條件出場</strong>，不辯解</li>
+        <li>他說：<strong>「輸家的最大特徵，是喜歡抱著虧損的部位不放。」</strong></li>
+        <li>每日結算，若帳戶淨值當月下跌超過 10%，<strong>自動將所有倉位砍半</strong></li>
+      </ul>
+      <div class="divider"></div>
+      <div class="flow">
+        <div class="flow-step" style="border-color:rgba(96,165,250,0.3);">
+          <div style="font-size:0.8rem; color:#6b7280; margin-bottom:4px;">進場前</div>
+          設定停損點
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="border-color:rgba(248,113,113,0.3);">
+          <div style="font-size:0.8rem; color:#6b7280; margin-bottom:4px;">價格觸及停損</div>
+          無條件出場
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="border-color:rgba(251,191,36,0.3);">
+          <div style="font-size:0.8rem; color:#6b7280; margin-bottom:4px;">重新評估</div>
+          等待下一個機會
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="border-color:rgba(52,211,153,0.3);">
+          <div style="font-size:0.8rem; color:#6b7280; margin-bottom:4px;">新的高勝率機會</div>
+          再次進場
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 11: 縮手原則 ===== -->
+  <div class="slide" data-index="10">
+    <div class="slide-num">11 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-orange">資金管理</div>
+      <div class="slide-title">虧損時縮手：保護本金的動態調整</div>
+      <ul class="point-list">
+        <li>PTJ 有一個著名的規則：<strong>「當月若虧損超過 10%，部位自動降低 50%」</strong></li>
+        <li>不是死硬撐，而是<strong>主動降低曝險</strong><span class="en">(Exposure)</span>，避免虧損滾大</li>
+        <li>他說連續虧損時，市場在告訴你「現在你不在狀態（not in sync）」，應該<strong>退後觀察</strong></li>
+        <li>好的交易員要能<strong>分辨「壞運氣」與「判斷錯誤」</strong>，前者繼續，後者立刻縮手</li>
+      </ul>
+      <div class="card-grid col2" style="margin-top:20px;">
+        <div class="card" style="border-color:rgba(52,211,153,0.2);">
+          <div class="card-label" style="color:#34d399;">順風時</div>
+          <div style="font-size:0.95rem; color:#d1d5db; line-height:1.7;">部位正常甚至加碼，讓獲利奔跑<span class="en">(Let profits run)</span></div>
+        </div>
+        <div class="card" style="border-color:rgba(248,113,113,0.2);">
+          <div class="card-label" style="color:#f87171;">逆風時</div>
+          <div style="font-size:0.95rem; color:#d1d5db; line-height:1.7;">縮小部位，降低槓桿，保留子彈等待好機會</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 12: 逆向思考 ===== -->
+  <div class="slide" data-index="11">
+    <div class="slide-num">12 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-purple">市場心理</div>
+      <div class="slide-title">逆向思考與群眾心理<span class="en" style="font-size:1.1rem; color:#6b7280; margin-left:12px">Contrarian Thinking</span></div>
+      <ul class="point-list">
+        <li>PTJ 喜歡在<strong>「市場共識達到極端」時</strong>反向操作——當所有人都樂觀時，他開始警覺</li>
+        <li>他追蹤投機者淨倉位<span class="en">(COT Report / Commitment of Traders)</span>，找出<strong>過度擁擠的交易</strong></li>
+        <li>「當你認為市場不可能再跌了，它就是要再跌。」——<strong>恐慌才是最好的買點訊號</strong></li>
+        <li>但他強調：逆向思考要<strong>配合技術訊號確認</strong>，不能只靠感覺單獨操作</li>
+      </ul>
+      <div class="highlight-box" style="margin-top:20px;">
+        ⚡ <strong>極端情緒 → 機會浮現</strong><br>
+        貪婪（Greed）達到極端 → 警覺頂部｜恐慌（Fear）達到極端 → 等待底部型態確認後進場
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 13: 交易心態 ===== -->
+  <div class="slide" data-index="12">
+    <div class="slide-num">13 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-orange">心態修煉</div>
+      <div class="slide-title">交易心態：恐懼是最好的老師</div>
+      <div class="card-grid col2" style="margin-top:8px;">
+        <div class="rule-card">
+          <div class="rule-number">心態 01</div>
+          <div class="rule-title orange">永遠謙遜</div>
+          <div class="rule-desc">「市場永遠是對的，我可能永遠是錯的。」接受錯誤是常態，不讓自尊綁架決策</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-number">心態 02</div>
+          <div class="rule-title orange">擁抱不確定性</div>
+          <div class="rule-desc">每筆交易只有「機率」，沒有「確定」。把概率思維帶入每個決策</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-number">心態 03</div>
+          <div class="rule-title orange">每天重置</div>
+          <div class="rule-desc">昨天的大賺不代表今天就無懈可擊。每天重新審視市場，不預設立場</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-number">心態 04</div>
+          <div class="rule-title orange">恐懼驅動謹慎</div>
+          <div class="rule-desc">PTJ 說他靠「恐懼虧損」來驅使自己維持紀律，而不是靠「貪婪獲利」</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 14: 五大規則整合 ===== -->
+  <div class="slide" data-index="13">
+    <div class="slide-num">14 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-blue">系統整合</div>
+      <div class="slide-title">PTJ 五大操作規則總覽</div>
+      <div style="margin-top:8px;">
+        <div class="rule-card">
+          <div class="rule-number">規則 1</div>
+          <div class="rule-title blue">保住本金是第一優先</div>
+          <div class="rule-desc">沒有本金就沒有翻身機會。每次交易都預設可能全錯，先設停損再思考獲利</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-number">規則 2</div>
+          <div class="rule-title blue">順勢操作，不要跟趨勢對抗</div>
+          <div class="rule-desc">站上 200MA 做多、跌破做空。不在下降趨勢中接刀，等確認再進場</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-number">規則 3</div>
+          <div class="rule-title blue">至少 5:1 的風報比才進場</div>
+          <div class="rule-desc">潛在獲利至少是風險的 5 倍。只選擇高確信度、高不對稱性的機會</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-number">規則 4</div>
+          <div class="rule-title blue">虧損不過 10%，部位自動砍半</div>
+          <div class="rule-desc">當月虧損超過 10% 強制降低曝險，避免情緒化操作導致虧損加速擴大</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-number">規則 5</div>
+          <div class="rule-title blue">跨市場宏觀視野輔助決策</div>
+          <div class="rule-desc">把股市放在利率、外匯、商品的整體框架中判斷，看見別人看不見的風險</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 15: 名言 ===== -->
+  <div class="slide" data-index="14">
+    <div class="slide-num">15 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-gold">金句精選</div>
+      <div class="slide-title">PTJ 最值得記住的六句話</div>
+      <div style="margin-top:16px; display:flex; flex-direction:column; gap:12px;">
+        <blockquote style="margin:0;">"Losers average losers."<cite>輸家才會在虧損部位上繼續加碼攤平</cite></blockquote>
+        <blockquote style="margin:0;">"The most important rule of trading is to play great defense, not great offense."<cite>交易最重要的規則是防守，不是進攻</cite></blockquote>
+        <blockquote style="margin:0;">"Every day I assume every position I have is wrong."<cite>每天我都假設我所有的部位都是錯的</cite></blockquote>
+        <blockquote style="margin:0;">"I believe the very best money is made at the market turns."<cite>最好的錢是在市場轉折點賺到的</cite></blockquote>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 16: 對現代投資的啟示 ===== -->
+  <div class="slide" data-index="15">
+    <div class="slide-num">16 / 17</div>
+    <div class="slide-inner">
+      <div class="badge badge-green">實務應用</div>
+      <div class="slide-title">對現代投資者的啟示</div>
+      <ul class="point-list">
+        <li><strong>不管你是股票、期貨還是 ETF 投資人</strong>，PTJ 的風險管理框架對所有人都適用</li>
+        <li><strong class="gold">先問「能賠多少」</strong>——在進每一筆交易前，先確認你能接受的最大虧損</li>
+        <li><strong class="blue">用 200MA 過濾市場方向</strong>——一個簡單指標可以避開大多數的熊市陷阱</li>
+        <li><strong class="green">學習宏觀視野</strong>——台灣投資人容易只看自己的股票，忽略美元、美債對市場的影響</li>
+        <li><strong class="orange">嚴守停損，不帶感情</strong>——這是業餘與專業交易員最大的分野</li>
+      </ul>
+      <div class="highlight-box blue-box" style="margin-top:20px;">
+        🎯 <strong>一個可立即執行的改變</strong>：下次進場前，先問自己：「如果這筆交易虧損，我的停損在哪裡？潛在獲利是風險的幾倍？」
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Slide 17: 結語 ===== -->
+  <div class="slide" data-index="16">
+    <div class="slide-num">17 / 17</div>
+    <div class="slide-inner" style="text-align:center;">
+      <div class="badge badge-blue">總結</div>
+      <div class="cover-name" style="font-size:2.8rem;">
+        操作的本質是<br><span class="blue">生存</span>，不是<span class="gold">豪賭</span>
+      </div>
+      <div class="cover-tagline" style="margin-top:24px; max-width:640px; margin-left:auto; margin-right:auto;">
+        PTJ 用 40 年的記錄告訴我們：<br>
+        頂尖交易員不是因為「看得更準」，<br>
+        而是因為他們「輸得更少、活得更久」。
+      </div>
+      <div class="divider" style="margin: 24px auto;"></div>
+      <div style="display:flex; justify-content:center; gap:30px; flex-wrap:wrap; margin-top:8px;">
+        <div style="text-align:center;">
+          <div style="font-size:1.5rem; font-weight:700; color:#60a5fa;">保住本金</div>
+          <div style="font-size:0.85rem; color:#6b7280; margin-top:4px;">Capital Preservation</div>
+        </div>
+        <div style="color:#374151; font-size:1.5rem; padding-top:4px;">+</div>
+        <div style="text-align:center;">
+          <div style="font-size:1.5rem; font-weight:700; color:#fbbf24;">趨勢跟蹤</div>
+          <div style="font-size:0.85rem; color:#6b7280; margin-top:4px;">Trend Following</div>
+        </div>
+        <div style="color:#374151; font-size:1.5rem; padding-top:4px;">+</div>
+        <div style="text-align:center;">
+          <div style="font-size:1.5rem; font-weight:700; color:#34d399;">嚴格紀律</div>
+          <div style="font-size:0.85rem; color:#6b7280; margin-top:4px;">Iron Discipline</div>
+        </div>
+        <div style="color:#374151; font-size:1.5rem; padding-top:4px;">=</div>
+        <div style="text-align:center;">
+          <div style="font-size:1.5rem; font-weight:700; color:#a78bfa;">長期複利</div>
+          <div style="font-size:0.85rem; color:#6b7280; margin-top:4px;">Compounding Edge</div>
+        </div>
+      </div>
+      <div class="cover-meta" style="margin-top:48px;">
+        感謝聆聽｜Q&amp;A
+      </div>
+    </div>
+  </div>
+
+</div><!-- end #slider -->
+
+<!-- 頁碼 -->
+<div id="page-indicator">1 / 17</div>
+
+<!-- 導航按鈕（可拖曳） -->
+<div id="nav">
+  <button class="nav-btn" id="btn-prev" title="上一頁 (←)">&#8592;</button>
+  <button class="nav-btn" id="btn-next" title="下一頁 (→)">&#8594;</button>
+</div>
+
+<!-- 資料來源 -->
+<footer style="display:none;">
+  <p>資料來源：</p>
+  <ul>
+    <li>Market Wizards by Jack D. Schwager (1989) — PTJ 訪談章節</li>
+    <li>Trader (1987) PBS 紀錄片</li>
+    <li>Tudor Investment Corp 公開資訊</li>
+    <li>Bloomberg Profiles, Forbes Billionaires List</li>
+    <li>Various interviews: TED, Economic Club of New York</li>
+  </ul>
+</footer>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+  let isAnimating = false;
+
+  function updateProgress() {
+    const pct = ((current + 1) / total) * 100;
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('page-indicator').textContent = (current + 1) + ' / ' + total;
+  }
+
+  function goTo(index) {
+    if (isAnimating || index === current) return;
+    if (index < 0 || index >= total) return;
+    isAnimating = true;
+
+    const prev = slides[current];
+    const next = slides[index];
+    const dir = index > current ? 1 : -1;
+
+    prev.style.transform = dir > 0 ? 'translateX(-60px)' : 'translateX(60px)';
+    prev.style.opacity = '0';
+    prev.style.pointerEvents = 'none';
+
+    next.style.transform = dir > 0 ? 'translateX(60px)' : 'translateX(-60px)';
+    next.style.opacity = '0';
+    next.style.pointerEvents = 'none';
+
+    setTimeout(() => {
+      prev.classList.remove('active');
+      prev.style.transform = '';
+      prev.style.opacity = '';
+
+      next.style.transition = 'none';
+      next.style.transform = dir > 0 ? 'translateX(60px)' : 'translateX(-60px)';
+      next.style.opacity = '0';
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          next.style.transition = '';
+          next.style.transform = 'translateX(0)';
+          next.style.opacity = '1';
+          next.classList.add('active');
+          current = index;
+          updateProgress();
+          setTimeout(() => { isAnimating = false; }, 460);
+        });
+      });
+    }, 10);
+  }
+
+  // 鍵盤操作
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault();
+      goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      goTo(current - 1);
+    }
+  });
+
+  document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+  document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+
+  // 觸控滑動
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) diff > 0 ? goTo(current + 1) : goTo(current - 1);
+  });
+
+  // 導航按鈕拖曳
+  const nav = document.getElementById('nav');
+  let isDragging = false, dragStartX, dragStartY, navX, navY;
+
+  nav.addEventListener('mousedown', (e) => {
+    if (e.target.classList.contains('nav-btn')) return;
+    isDragging = true;
+    const rect = nav.getBoundingClientRect();
+    dragStartX = e.clientX - rect.left;
+    dragStartY = e.clientY - rect.top;
+    nav.style.cursor = 'grabbing';
+    e.preventDefault();
+  });
+
+  nav.addEventListener('touchstart', (e) => {
+    isDragging = true;
+    const rect = nav.getBoundingClientRect();
+    dragStartX = e.touches[0].clientX - rect.left;
+    dragStartY = e.touches[0].clientY - rect.top;
+    e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    navX = e.clientX - dragStartX;
+    navY = e.clientY - dragStartY;
+    nav.style.right = 'auto';
+    nav.style.bottom = 'auto';
+    nav.style.left = navX + 'px';
+    nav.style.top = navY + 'px';
+  });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!isDragging) return;
+    navX = e.touches[0].clientX - dragStartX;
+    navY = e.touches[0].clientY - dragStartY;
+    nav.style.right = 'auto';
+    nav.style.bottom = 'auto';
+    nav.style.left = navX + 'px';
+    nav.style.top = navY + 'px';
+  });
+
+  document.addEventListener('mouseup', () => { isDragging = false; nav.style.cursor = 'move'; });
+  document.addEventListener('touchend', () => { isDragging = false; });
+
+  updateProgress();
+</script>
+</body>
+</html>
